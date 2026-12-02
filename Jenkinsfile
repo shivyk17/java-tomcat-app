@@ -84,9 +84,10 @@ pipeline {
 
                         kubectl \
                           --server=https://172.31.8.176:6443 \
-                         --certificate-authority="$WORKSPACE/k8s-ca.crt" \                          --token="$K8S_TOKEN" \
+                          --certificate-authority="$WORKSPACE/k8s-ca.crt" \
+                          --token="$K8S_TOKEN" \
                           set image deployment/rollback-test \
-                          java-tomcat=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+                          java-tomcat-app=$ECR_REGISTRY/$ECR_REPOSITORY:invalid-tag \
                           -n java-app
 
                         kubectl \
