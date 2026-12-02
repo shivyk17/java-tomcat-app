@@ -84,9 +84,8 @@ pipeline {
 
                         kubectl \
                           --server=https://172.31.8.176:6443 \
-                          --certificate-authority="$WORKSPACE/k8s-ca.crt" \
-                          --token="$K8S_TOKEN" \
-                          set image deployment/java-tomcat-app \
+                         --certificate-authority="$WORKSPACE/k8s-ca.crt" \                          --token="$K8S_TOKEN" \
+                          set image deployment/rollback-test \
                           java-tomcat=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
                           -n java-app
 
@@ -94,7 +93,7 @@ pipeline {
                           --server=https://172.31.8.176:6443 \
                           --certificate-authority="$WORKSPACE/k8s-ca.crt" \
                           --token="$K8S_TOKEN" \
-                          rollout status deployment/java-tomcat-app \
+                          rollout status deployment/rollback-test \
                           -n java-app --timeout=180s
                     '''
                 } catch (err) {
@@ -107,14 +106,14 @@ pipeline {
                           --server=https://172.31.8.176:6443 \
                           --certificate-authority="$WORKSPACE/k8s-ca.crt" \
                           --token="$K8S_TOKEN" \
-                          rollout undo deployment/java-tomcat-app \
+                          rollout undo deployment/rollback-test \
                           -n java-app
 
                         kubectl \
                           --server=https://172.31.8.176:6443 \
                           --certificate-authority="$WORKSPACE/k8s-ca.crt" \
                           --token="$K8S_TOKEN" \
-                          rollout status deployment/java-tomcat-app \
+                          rollout status deployment/rollback-test \
                           -n java-app --timeout=180s
                     '''
 
