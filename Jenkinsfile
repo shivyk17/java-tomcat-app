@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -49,5 +50,26 @@ pipeline {
                 '''
             }
         }
+
+        stage('Kubernetes Authentication') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'k8s-jenkins-token', variable: 'K8S_TOKEN'),
+                    string(credentialsId: 'k8s-ca-cert', variable: 'K8S_CA_CERT')
+                ]) {
+                    sh '''
+                        set +x
+                        printf '%s' "$K8S_CA_CERT" | base64 -d > "$WORKSPACE/k8s-ca.crt"
+
+                        kubectl \
+                          --server=https://172.31.8.176:6443 \
+                          --certificate-authority="$WORKSPACE/k8s-ca.crt" \
+                          --token="$K8S_TOKEN" \
+                          get deployments -n java-app
+                    '''
+                }
+            }
+        }
     }
 }
+
